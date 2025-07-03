@@ -2,8 +2,6 @@
 
 namespace Database\Seeders;
 
-use App\Models\User;
-// use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Spatie\Permission\Models\Role;
 
@@ -19,11 +17,6 @@ class DatabaseSeeder extends Seeder
         Role::firstOrCreate(['name' => 'admin']);
         Role::firstOrCreate(['name' => 'operator']);
 
-        // Создание супер-админа
-        $user = User::firstOrCreate(
-            ['email' => 'edem010100@gmail.com'],
-            ['name' => 'Super Admin', 'password' => bcrypt('edem_password')]
-        );
-        $user->assignRole('superadmin');
+        $this->call(UserSeeder::class);
     }
 }
