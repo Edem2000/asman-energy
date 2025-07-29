@@ -17,11 +17,17 @@ class CheckRole
     public function handle(Request $request, Closure $next, ...$roles): Response
     {
         $user = $request->user();
-        dump($user);
 
         if (!$user) {
             throw new HttpException(401, 'Not authenticated');
         }
+
+        $userRole = $user->getRoleNames()->first();
+
+        if (!$userRole) {
+            throw new HttpException(403, 'User has no assigned role');
+        }
+//        dd($userRole);
 
         // Ролевая иерархия
         $hierarchy = [
@@ -30,13 +36,10 @@ class CheckRole
             'operator' => ['operator'],
         ];
 
-        $userRole = $user->role;
         $availableRoles = $hierarchy[$userRole] ?? [];
 
-        foreach ($roles as $requiredRole) {
-            if (in_array($requiredRole, $availableRoles, true)) {
-                return $next($request);
-            }
+        if (array_intersect($availableRoles, $roles)) {
+            return $next($request);
         }
 
         throw new HttpException(403, 'Access denied');

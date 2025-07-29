@@ -3,19 +3,27 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 
+require __DIR__ . '/api/auth.php';
+require __DIR__ . '/api/users.php';
+
 Route::post('/register', [AuthController::class, 'register']);
-Route::post('/login',    [AuthController::class, 'login']);
 
-Route::middleware('auth:sanctum')->group(function () {
-    Route::get('/me', [AuthController::class, 'me']);
-    Route::post('/logout', [AuthController::class, 'logout']);
-});
 
-Route::middleware(['auth:sanctum', 'role:admin'])->get('/test-role', function () {
+Route::get('/test-role', function ()
+{
     return response()->json([
         'message' => 'У тебя есть роль admin или выше',
-        'user' => auth()->user()->only(['id', 'name', 'email']),
+//        'user' => auth()->user()->only(['id', 'name', 'email']),
     ]);
+});
+Route::middleware(['auth:sanctum', 'role:admin'])->get('/test-role', function () {
+    Route::get('/', function ()
+    {
+        return response()->json([
+            'message' => 'У тебя есть роль admin или выше',
+            'user' => auth()->user()->only(['id', 'name', 'email']),
+        ]);
+    });
 });
 //    echo('in admin request');
 //    Route::post('/objects', [ObjectController::class, 'store']);

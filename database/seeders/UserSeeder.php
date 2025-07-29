@@ -16,23 +16,23 @@ class UserSeeder extends Seeder
 
         // Создание супер-админа
         $superadmin = User::firstOrCreate(
-            ['email' => 'edem010100@gmail.com'],
-            ['name' => 'Super Admin', 'password' => bcrypt('edem_password')]
+            ['email' => 'superadmin@gmail.com'],
+            ['name' => 'Super Admin', 'password' => bcrypt('password')]
         );
-        $superadmin->assignRole('superadmin');
+        $superadmin->syncRoles('superadmin');
 
         // Создание админа
         $admin = User::firstOrCreate(
             ['email' => 'admin@gmail.com'],
-            ['name' => 'Admin', 'password' => bcrypt('edem_password')]
+            ['name' => 'Admin', 'password' => bcrypt('password')]
         );
-        $admin->assignRole('admin');
+        $admin->syncRoles('admin');
 
         // Создание оператора
         $operator = User::firstOrCreate(
             ['email' => 'operator@gmail.com'],
-            ['name' => 'Operator', 'password' => bcrypt('edem_password')]
+            ['name' => 'Operator', 'password' => bcrypt('password')]
         );
-        $operator->assignRole('operator');
+        $operator->syncRoles('operator');
     }
 }
