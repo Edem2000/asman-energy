@@ -23,14 +23,14 @@ class UserService
             }
             if ($request->filled('role')) {
                 $role = (string) $request->input('role');
-                $query->whereHas('roles', fn($q) => $q->whereIn('name', $role));
+                $query->whereHas('roles', fn($q) => $q->where('name', $role));
             }
-            $query->paginate($perPage);
+            $users = $query->paginate($perPage);
         } elseif ($user->hasRole('admin')) {
-            $query
+            $users = $query
                 ->where('company_id', $user->company_id)
                 ->whereHas('roles', fn($q) => $q->where('name', 'operator'))
-                ->paginate(10);
+                ->paginate($perPage);
         } else {
             // Оператор не должен видеть других пользователей
             $users = collect();

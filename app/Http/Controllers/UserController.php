@@ -14,7 +14,6 @@ class UserController extends Controller
 {
     use AuthorizesRequests;
 
-
     public function __construct(private UserService $userService)
     {}
 
