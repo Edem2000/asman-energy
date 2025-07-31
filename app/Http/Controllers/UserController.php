@@ -4,7 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\UserRequests\StoreUserRequest;
 use App\Http\Requests\UserRequests\UpdateUserRequest;
-use App\Models\User;
+use App\Http\Resources\UserResource;
+use App\Models\User\User;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\Request;
 use App\Services\UserService;
@@ -21,20 +22,20 @@ class UserController extends Controller
     {
         $this->authorize('viewAny', User::class);
 
-        return response()->json($this->userService->getAllForCurrentUser($request->user()));
+        return UserResource::collection($this->userService->getAllForCurrentUser($request));
     }
 
     public function show(User $user)
     {
         $this->authorize('view', $user);
 
-        return response()->json($this->userService->getById($user->id));
+        return new UserResource($this->userService->getById($user->id));
     }
 
     public function store(StoreUserRequest $request)
     {
         return response()->json(
-            $this->userService->create($request->validated(), $request->user()),
+            new UserResource($this->userService->create($request->validated(), $request->user())),
             201
         );
     }
@@ -43,7 +44,9 @@ class UserController extends Controller
     {
         $this->authorize('update', $user);
 
-        return response()->json($this->userService->update($user, $request->validated()));
+        return response()->json(
+            new UserResource($this->userService->update($user, $request->validated(), $request->user()))
+        );
     }
 
     public function destroy(User $user)

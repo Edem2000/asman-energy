@@ -13,9 +13,18 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         // Создание ролей
-        Role::firstOrCreate(['name' => 'superadmin']);
-        Role::firstOrCreate(['name' => 'admin']);
-        Role::firstOrCreate(['name' => 'operator']);
+        Role::firstOrCreate([
+            'name' => 'superadmin',
+            'guard_name' => 'web',
+        ]);
+        Role::firstOrCreate([
+            'name' => 'admin',
+            'guard_name' => 'web',
+        ]);
+        Role::firstOrCreate([
+            'name' => 'operator',
+            'guard_name' => 'web',
+        ]);
 
         $this->call(UserSeeder::class);
     }

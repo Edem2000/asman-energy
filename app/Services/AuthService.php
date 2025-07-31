@@ -2,7 +2,9 @@
 
 namespace App\Services;
 
-use App\Models\User;
+use App\Http\Resources\UserResource;
+use App\Models\User\User;
+use App\Models\User\UserState;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpKernel\Exception\HttpException;
@@ -24,7 +26,7 @@ class AuthService
 
     public function login(array $data): array
     {
-        $user = User::where('email', $data['email'])->first();
+        $user = User::where('email', $data['email'])->where('state', '!=', UserState::Deleted)->first();
 
         if (!$user || !Hash::check($data['password'], $user->password)) {
             throw ValidationException::withMessages([
@@ -32,10 +34,13 @@ class AuthService
             ]);
         }
 
+        $user->last_login_at = date('Y-m-d H:i:s');
+        $user->save();
+
         $token = $user->createToken('api-token')->plainTextToken;
         return [
             'token' => $token,
-            'user' => $user,
+            'user' => new UserResource($user),
         ];
     }
 
