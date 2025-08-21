@@ -4,6 +4,7 @@ namespace App\Models\User;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use App\Models\Company\Company;
+use App\Notifications\ResetPasswordNotification;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -17,11 +18,14 @@ use Spatie\Permission\Traits\HasRoles;
  * @property string $last_name
  * @property string $middle_name
  * @property string $email
+ * @property string $description
+ * @property string $department
  * @property string $phone
  * @property string $password
  * @property string $state
  * @property string $language
  * @property \Illuminate\Support\Carbon|null $last_login_at
+ * @property int $login_counter
  * @property \Illuminate\Support\Carbon|null $email_verified_at
  * @property int|null $company_id
  * @property \App\Models\Company\Company|null $company
@@ -42,6 +46,8 @@ class User extends Authenticatable
         'first_name',
         'last_name',
         'middle_name',
+        'department',
+        'description',
         'phone',
         'email',
         'email_verified_at',
@@ -51,11 +57,13 @@ class User extends Authenticatable
         'language',
         'company_id',
         'created_by',
+        'login_counter',
     ];
 
     protected $casts = [
         'email_verified_at' => 'datetime',
         'last_login_at' => 'datetime',
+        'login_counter' => 'integer',
         'company_id' => 'integer',
     ];
 
@@ -97,5 +105,10 @@ class User extends Authenticatable
     public function creator(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by');
+    }
+
+    public function sendPasswordResetNotification($token): void
+    {
+        $this->notify(new ResetPasswordNotification($token));
     }
 }

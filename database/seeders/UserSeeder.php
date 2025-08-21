@@ -27,6 +27,19 @@ class UserSeeder extends Seeder
         );
         $superadmin->syncRoles('superadmin');
 
+        // Создание супер-админа DEV
+        $superadmin = User::firstOrCreate(
+            ['email' => 'edem010100@gmail.com'],
+            [
+                'first_name' => 'Edem',
+                'last_name' => 'Veliev',
+                'middle_name' => null,
+                'phone' => '998974558791',
+                'password' => bcrypt('password')
+            ]
+        );
+        $superadmin->syncRoles('superadmin');
+
         // Создание админа
         $admin = User::firstOrCreate(
             ['email' => 'admin@gmail.com'],
