@@ -28,11 +28,13 @@ class UpdateUserRequest extends FormRequest
             'first_name' => 'sometimes|string|max:100',
             'last_name' => 'sometimes|string|max:100',
             'middle_name' => 'sometimes|string|max:100',
+            'description' => 'sometimes|string|max:300',
             'email' => 'sometimes|email|unique:users,email,' . $this->user->id,
             'phone' => 'string|max:11',
-            'password' => 'nullable|string|min:6|confirmed',
+            'password' => 'prohibited',
             'role' => $user->hasRole('superadmin') ? 'sometimes|in:superadmin,admin,operator' : 'prohibited',
             'company_id' => $this->companyRule($user, $newUserRole),
+            'department' => 'sometimes|string|max:100',
         ];
     }
 

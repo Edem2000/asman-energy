@@ -16,8 +16,11 @@ class CompanyResource extends BaseJsonResource
         return [
             'id' => $this->id,
             'name' => $this->name,
+            'type' => $this->type,
             'description' => $this->description,
             'address' => $this->address,
+            'website' => $this->website,
+            'establishment_year' => $this->establishment_year,
             'state' => $this->state,
             'admin' => $this->resource->admin() ? new UserResource($this->resource->admin()) : null,
             'operators' => UserResource::collection($this->resource->operators()->get())

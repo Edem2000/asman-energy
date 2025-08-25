@@ -30,11 +30,13 @@ class StoreUserRequest extends FormRequest
             'first_name' => 'required|string|max:100',
             'last_name' => 'required|string|max:100',
             'middle_name' => 'required|string|max:100',
+            'description' => 'required|string|max:300',
             'email' => 'required|email|unique:users,email',
             'phone' => 'string|max:11',
             'password' => 'required|string|min:6|confirmed',
             'role' => "required|in:$roles",
             'company_id' => $this->companyRule($user, $newUserRole),
+            'department' => 'required|string|max:100',
         ];
     }
 

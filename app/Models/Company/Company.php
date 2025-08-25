@@ -10,8 +10,11 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 /**
  * @property int $id
  * @property string $name
+ * @property string $type
  * @property string $description
  * @property string $address
+ * @property string $website
+ * @property string $establishment_year
  * @property string $state
  * @property int|null $created_by
  */
@@ -19,10 +22,17 @@ class Company extends Model
 {
     protected $fillable = [
         'name',
+        'type',
         'description',
         'address',
+        'website',
+        'establishment_year',
         'state',
         'created_by',
+    ];
+
+    protected $casts = [
+        "establishment_year" => "integer"
     ];
 
     public function users(): HasMany

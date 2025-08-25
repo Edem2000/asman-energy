@@ -23,8 +23,11 @@ class UpdateCompanyRequest extends FormRequest
     {
         return [
             'name' => 'sometimes|string|max:255',
-            'description' => 'nullable|string',
+            'type' => 'required|string|max:100',
             'address' => 'nullable|string',
+            'description' => 'nullable|string',
+            'website' => 'nullable|string',
+            'establishment_year' => 'nullable|integer|digits:4|min:1800',
         ];
     }
 }

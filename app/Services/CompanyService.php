@@ -38,8 +38,11 @@ class CompanyService
     {
         $company = Company::create([
             'name' => $data['name'],
+            'type' => $data['type'],
             'description' => $data['description'],
             'address' => $data['address'],
+            'website' => $data['website'],
+            'establishment_year' => $data['establishment_year'],
             'created_by' => $creator->id,
         ]);
 

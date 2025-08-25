@@ -23,8 +23,11 @@ class StoreCompanyRequest extends FormRequest
     {
         return [
             'name' => 'required|string|max:255|unique:companies,name',
+            'type' => 'required|string|max:100',
+            'address' => 'required|string',
             'description' => 'nullable|string',
-            'address' => 'nullable|string',
+            'website' => 'nullable|string',
+            'establishment_year' => 'nullable|integer|digits:4|min:1800',
         ];
     }
 }
