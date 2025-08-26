@@ -18,7 +18,7 @@ class CompanyService
         $query = Company::with('users')->where('state', '!=', CompanyState::Deleted);
 
         if ($user->hasRole('admin') && $user->company_id !== null) {
-            $query->where('company_id', $user->company_id);
+            $query->where('id', $user->company_id);
         }
 
         return $query->paginate($perPage);
@@ -54,8 +54,11 @@ class CompanyService
     {
         $company->update([
             'name' => $data['name'],
+            'type' => $data['type'],
             'description' => $data['description'],
             'address' => $data['address'],
+            'website' => $data['website'],
+            'establishment_year' => $data['establishment_year'],
         ]);
 
         return $company->load('users');

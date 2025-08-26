@@ -6,6 +6,7 @@ use App\Http\Controllers\AuthController;
 require __DIR__ . '/api/auth.php';
 require __DIR__ . '/api/users.php';
 require __DIR__ . '/api/companies.php';
+require __DIR__ . '/api/facilities.php';
 
 Route::post('/register', [AuthController::class, 'register']);
 
