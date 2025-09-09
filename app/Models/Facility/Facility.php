@@ -23,6 +23,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $max_leakage_speed
  * @property string $max_methane_level
  * @property string $state
+ * @property string $code
  * @property int|null $created_by
  */
 class Facility extends Model
@@ -44,6 +45,7 @@ class Facility extends Model
         'max_leakage_speed',
         'max_methane_level',
         'state',
+        'code',
         'created_by',
     ];
 

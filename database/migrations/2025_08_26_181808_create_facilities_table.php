@@ -13,6 +13,7 @@ return new class extends Migration
     {
         Schema::create('facilities', function (Blueprint $table) {
             $table->id();
+            $table->string('code')->unique();
             $table->string('name');
             $table->enum('type', ['pipeline', 'reservoir', 'equipment']);
             $table->foreignId('company_id')->constrained('companies')->cascadeOnDelete();

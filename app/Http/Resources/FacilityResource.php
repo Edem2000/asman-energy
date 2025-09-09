@@ -28,6 +28,7 @@ class FacilityResource extends BaseJsonResource
             'material' => $this->material,
             'max_leakage_speed' => $this->max_leakage_speed,
             'max_methane_level' => $this->max_methane_level,
+            'code' => $this->code,
             'company' => CompanyResource::make(
                 $this->whenLoaded('company')
             ),
