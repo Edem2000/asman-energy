@@ -57,9 +57,7 @@ class FacilityService
         if (isset($data['photo']) && $data['photo'] instanceof UploadedFile) {
             $data['photo'] = $data['photo']->store('facilities', 'public');
         }
-        if (!$creator->hasRole('superadmin')) {
-            $data['company_id'] = $creator->company_id;
-        }
+
         $data['created_by'] = $creator->id;
 
         /** @var Company $company */
