@@ -2,6 +2,7 @@
 
 namespace App\Models\Company;
 
+use App\Models\Facility\Facility;
 use App\Models\User\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -51,6 +52,11 @@ class Company extends Model
     {
         return $this->users()
             ->whereHas('roles', fn($q) => $q->where('name', 'operator'));
+    }
+
+    public function facilities(): HasMany
+    {
+        return $this->hasMany(Facility::class);
     }
 
 }
