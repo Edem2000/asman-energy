@@ -2,6 +2,9 @@
 
 namespace App\Providers;
 
+use App\Models\Media\Media;
+use App\Models\User\User;
+use App\Policies\MediaPolicy;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Facades\Gate;
 use App\Models\User;
@@ -22,7 +25,7 @@ class AuthServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-
         Gate::policy(User::class, UserPolicy::class);
+        Gate::policy(Media::class, MediaPolicy::class);
     }
 }
