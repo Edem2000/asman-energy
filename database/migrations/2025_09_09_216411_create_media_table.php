@@ -16,7 +16,7 @@ return new class extends Migration
 
 
             $table->foreignId('user_id')->constrained('users');
-            $table->foreignId('company_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('company_id')->nullable()->constrained()->cascadeOnDelete();
             $table->foreignId('report_id')->nullable()->constrained('reports')->cascadeOnDelete();
             $table->foreignId('facility_id')->nullable()->constrained('facilities')->cascadeOnDelete();
 

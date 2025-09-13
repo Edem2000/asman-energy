@@ -4,7 +4,6 @@ namespace App\Models\Media;
 
 use App\Models\Facility\Facility;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\Storage;
 use SebastianBergmann\CodeCoverage\Report\Xml\Report;
 
@@ -13,7 +12,7 @@ class Media extends Model
     protected $table = 'media';
 
     protected $fillable = [
-        'company_id','report_id','facility_id',
+        'user_id','company_id','report_id','facility_id',
         'disk','path','original_name','mime','size','checksum','meta'
     ];
 

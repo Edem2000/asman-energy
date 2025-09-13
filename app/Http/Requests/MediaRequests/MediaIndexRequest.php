@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Requests\Media;
+namespace App\Http\Requests\MediaRequests;
 
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -8,7 +8,7 @@ class MediaIndexRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user()?->check() ?? false;
+        return $this->user() !== null;
     }
 
     public function rules(): array

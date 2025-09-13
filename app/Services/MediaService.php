@@ -2,9 +2,10 @@
 
 namespace App\Services;
 
-use App\Http\Requests\Media\MediaIndexRequest;
+use App\Http\Requests\MediaRequests\MediaIndexRequest;
 use App\Models\Media\Media;
 use App\Models\User\User;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -108,7 +109,6 @@ class MediaService
         $medias = Media::query()
             ->whereIn('id', $mediaIds)
             ->whereNull('report_id')
-            ->where('company_id', $companyId)
             ->where('is_attached', false)
             ->lockForUpdate()
             ->get();
@@ -136,6 +136,16 @@ class MediaService
         }
     }
 
+    /**
+     * @throws AuthorizationException
+     */
+    public function show(Media $media, User $user): Media
+    {
+        if (!$user->hasRole('superadmin') && $user->company_id !== $media->company_id) {
+            throw new AuthorizationException();
+        }
+        return $media;
+    }
 
     public function delete(Media $media): void
     {
