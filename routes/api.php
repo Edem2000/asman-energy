@@ -8,6 +8,7 @@ require __DIR__ . '/api/users.php';
 require __DIR__ . '/api/companies.php';
 require __DIR__ . '/api/facilities.php';
 require __DIR__ . '/api/media.php';
+require __DIR__ . '/api/reports.php';
 
 Route::post('/register', [AuthController::class, 'register']);
 
