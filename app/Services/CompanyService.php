@@ -17,8 +17,9 @@ class CompanyService
 
         $query = Company::with('users')->where('state', '!=', CompanyState::Deleted);
 
-        if ($user->hasRole('admin') && $user->company_id !== null) {
-            $query->where('id', $user->company_id);
+        // суперадмин — видит всё
+        if (!$user->hasRole('superadmin')) {
+            $query->whereIn('id', $user->companyIds());
         }
 
         return $query->paginate($perPage);

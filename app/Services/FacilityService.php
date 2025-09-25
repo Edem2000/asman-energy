@@ -19,13 +19,8 @@ class FacilityService
         $q = Facility::with('company')->where('state', '!=', FacilityState::Deleted);
 
         // суперадмин — видит всё
-        if ($user->hasRole('superadmin')) {
-            return $q;
-        }
-
-        // админ/оператор — только свою компанию
-        if ($user->company_id) {
-            $q->where('company_id', $user->company_id);
+        if (!$user->hasRole('superadmin')) {
+            $q->whereIn('company_id', $user->companyIds());
         }
 
         return $q;

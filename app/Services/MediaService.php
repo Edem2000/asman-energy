@@ -35,15 +35,16 @@ class MediaService
         } elseif ($facilityId) {
             $q->where('facility_id', (int)$facilityId);
         } elseif ($companyId) {
-            // не-суперадминам запрещаем смотреть чужие компании
-            if (!$user->hasRole('superadmin')) {
-                $companyId = $user->company_id;
+            if($user->hasRole('superadmin') || in_array($companyId, $user->companyIds())){
+                $q->where('company_id', (int)$companyId);
             }
-            $q->where('company_id', (int)$companyId);
+            else {
+                $q->whereIn('company_id', $user->companyIds());
+            }
         } else {
             // без параметров — ограничиваем по своей компании (кроме супер-админа)
             if (!$user->hasRole('superadmin')) {
-                $q->where('company_id', $user->company_id);
+                $q->whereIn('company_id', $user->companyIds());
             }
         }
 
@@ -81,12 +82,12 @@ class MediaService
         $ext  = $file->getClientOriginalExtension() ?: $file->extension();
         $ym   = now()->format('Y/m');
         $name = (string) Str::uuid();
-        $path = "media/{$user->company_id}/temp/{$user->id}/{$ym}/{$name}".($ext ? ".{$ext}" : '');
+        $path = "media/temp/user-{$user->id}/{$ym}/{$name}".($ext ? ".{$ext}" : '');
         Storage::disk($disk)->put($path, file_get_contents($file->getRealPath()));
 
         return Media::create([
             'user_id'        => $user->id,
-            'company_id'     => $user->company_id,
+            'company_id'     => null,
             'report_id'      => null,
             'facility_id'    => null,
             'disk'           => $disk,
@@ -129,6 +130,7 @@ class MediaService
                 'path'         => $new,
                 'report_id'    => $report->id,
                 'facility_id'  => $report->facility_id,
+                'company_id'   => $companyId,
                 'is_attached'  => true,
                 'attached_at'  => now(),
                 'expires_at'   => null,
@@ -141,7 +143,7 @@ class MediaService
      */
     public function show(Media $media, User $user): Media
     {
-        if (!$user->hasRole('superadmin') && $user->company_id !== $media->company_id) {
+        if (!$user->hasRole('superadmin') && in_array($media->company_id, $user->companyIds())) {
             throw new AuthorizationException();
         }
         return $media;
