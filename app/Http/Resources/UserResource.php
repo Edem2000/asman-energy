@@ -24,7 +24,9 @@ class UserResource extends BaseJsonResource
             'phone' => $this->phone,
             'role' => $this->role,
             'state' => $this->state,
-            'company' => $this->company_id ? $this->resource->company() : null,
+            'companies' => NarrowCompanyResource::collection(
+                $this->whenLoaded('companies', $this->companies)
+            ),
             'created_at' => $this->created_at,
             'last_login_at' => $this->last_login_at,
             'login_counter' => $this->login_counter,

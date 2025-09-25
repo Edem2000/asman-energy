@@ -23,7 +23,7 @@ class CompanyResource extends BaseJsonResource
             'establishment_year' => $this->establishment_year,
             'state' => $this->state,
             'admin' => $this->resource->admin() ? new UserResource($this->resource->admin()) : null,
-            'operators' => UserResource::collection($this->resource->operators()->get())
+            'operators' => UserResource::collection($this->whenLoaded('companies', $this->operators))
         ];
     }
 }

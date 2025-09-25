@@ -92,9 +92,16 @@ class User extends Authenticatable
         ];
     }
 
-    public function company(): BelongsTo
+    public function companies()
     {
-        return $this->belongsTo(Company::class);
+        return $this->belongsToMany(Company::class, 'company_user')
+            ->withTimestamps()
+            ->withPivot(['assigned_by']);
+    }
+
+    public function companyIds(): array
+    {
+        return $this->companies()->pluck('companies.id')->all();
     }
 
     public function getRoleAttribute(): ?string
