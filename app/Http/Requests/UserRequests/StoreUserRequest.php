@@ -35,30 +35,7 @@ class StoreUserRequest extends FormRequest
             'phone' => 'string|max:11',
             'password' => 'required|string|min:6|confirmed',
             'role' => "required|in:$roles",
-            'company_id' => $this->companyRule($user, $newUserRole),
             'department' => 'required|string|max:100',
         ];
     }
-
-    protected function companyRule($user, $newUserRole): array
-    {
-        // Если создается superadmin — company_id не нужен
-        if ($newUserRole === 'superadmin') {
-            return ['prohibited'];
-        }
-
-        // Если текущий пользователь — админ, он может создавать только операторов своей компании
-        if ($user->hasRole('admin')) {
-            return ['prohibited']; // company_id будет подставлен программно из $user->company_id
-        }
-
-        // Если суперадмин создаёт админа или оператора — компания обязательна
-        if ($user->hasRole('superadmin')) {
-            return ['required', 'exists:companies,id'];
-        }
-
-        // Остальные — запрет
-        return ['prohibited'];
-    }
-
 }

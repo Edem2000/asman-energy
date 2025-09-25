@@ -9,4 +9,6 @@ Route::middleware(['auth:sanctum', 'role:superadmin,admin'])->prefix('users')->g
     Route::post('/', [UserController::class, 'store']);
     Route::patch('/{user}', [UserController::class, 'update']);
     Route::delete('/{user}', [UserController::class, 'destroy']);
+    Route::post('/{user}/companies/{company}', [UserController::class, 'assignCompany']);
+    Route::delete('/{user}/companies/{company}', [UserController::class, 'unassignCompany']);
 });

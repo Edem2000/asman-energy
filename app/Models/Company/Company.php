@@ -5,6 +5,7 @@ namespace App\Models\Company;
 use App\Models\Facility\Facility;
 use App\Models\User\User;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
@@ -36,9 +37,11 @@ class Company extends Model
         "establishment_year" => "integer"
     ];
 
-    public function users(): HasMany
+    public function users()
     {
-        return $this->hasMany(User::class);
+        return $this->belongsToMany(User::class, 'company_user')
+            ->withTimestamps()
+            ->withPivot(['assigned_by']);
     }
 
     public function admin(): ?User
@@ -48,7 +51,7 @@ class Company extends Model
             ->first();
     }
 
-    public function operators(): HasMany
+    public function operators(): BelongsToMany
     {
         return $this->users()
             ->whereHas('roles', fn($q) => $q->where('name', 'operator'));

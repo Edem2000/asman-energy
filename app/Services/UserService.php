@@ -14,22 +14,33 @@ class UserService
         $user = $request->user();
         $perPage = $request->query('limit', 10);
 
-        $query = User::with('roles', 'company');
+        $query = User::with('roles', 'companies');
 
         if ($user->hasRole('superadmin')) {
             if($request->filled('company_id')) {
                 $companyId = (int) $request->input('company_id');
-                $query->where('company_id', $companyId);
+                $query->whereHas('companies', fn($c) => $c->where('companies.id', $companyId));
             }
             if ($request->filled('role')) {
                 $role = (string) $request->input('role');
                 $query->whereHas('roles', fn($q) => $q->where('name', $role));
             }
-            $users = $query->paginate($perPage);
+            $users = $query->distinct()->paginate($perPage);
         } elseif ($user->hasRole('admin')) {
+
+            $actorCompanyIds = $user->companyIds();
+
+            if ($request->filled('company_id')) {
+                $companyId = (int) $request->input('company_id');
+                if (!in_array($companyId, $actorCompanyIds, true)) {
+                    abort(403, 'Access denied for the requested company.');
+                }
+                $actorCompanyIds = [$companyId];
+            }
             $users = $query
-                ->where('company_id', $user->company_id)
+                ->whereHas('companies', fn($c) => $c->whereIn('companies.id', $actorCompanyIds))
                 ->whereHas('roles', fn($q) => $q->where('name', 'operator'))
+                ->distinct()
                 ->paginate($perPage);
         } else {
             // Оператор не должен видеть других пользователей
@@ -41,12 +52,12 @@ class UserService
 
     public function getAll(): \Illuminate\Support\Collection
     {
-        return User::with('roles', 'company')->get();
+        return User::with('roles', 'companies')->get();
     }
 
     public function getById(int $id): User
     {
-        return User::with('roles', 'company')->findOrFail($id);
+        return User::with('roles', 'companies')->findOrFail($id);
     }
 
     public function create(array $data, User $creator): User
@@ -58,10 +69,6 @@ class UserService
             throw new \Exception('Администратор может создавать только операторов');
         }
 
-        // Ограничения по company_id
-        if ($creator->hasRole('admin')) {
-            $data['company_id'] = $creator->company_id;
-        }
 
         $user = User::create([
             'first_name' => $data['first_name'],
@@ -69,14 +76,13 @@ class UserService
             'middle_name' => $data['middle_name'],
             'email' => $data['email'],
             'phone' => $data['phone'],
-            'company_id' => $data['company_id'] ?? null,
             'password' => Hash::make($data['password']),
             'created_by' => $creator->id,
         ]);
 
         $user->assignRole($role);
 
-        return $user->load('roles', 'company');
+        return $user->load('roles');
     }
 
 
@@ -89,18 +95,12 @@ class UserService
             throw new \Exception('Администратор может создавать только операторов');
         }
 
-        // Ограничения по company_id
-        if ($creator->hasRole('admin')) {
-            $data['company_id'] = $creator->company_id;
-        }
-
         $user->update([
             'first_name' => $data['first_name'],
             'last_name' => $data['last_name'],
             'middle_name' => $data['middle_name'],
             'email' => $data['email'],
             'phone' => $data['phone'],
-            'company_id' => $data['company_id'] ?? null,
         ]);
 
         if (!empty($data['password'])) {
@@ -111,7 +111,7 @@ class UserService
             $user->syncRoles([$data['role']]);
         }
 
-        return $user->load('roles', 'company');
+        return $user->load('roles');
     }
 
     public function delete(User $user): void

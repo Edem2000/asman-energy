@@ -8,7 +8,7 @@ use App\Models\User\User;
 class MediaPolicy
 {
     public function view(User $u, Media $m): bool {
-        return $u->hasRole('superadmin') || $u->company_id === $m->company_id;
+        return $u->hasRole('superadmin') || in_array($m->company_id, $u->companyIds());
     }
 
     public function upload(User $u): bool {
@@ -16,6 +16,6 @@ class MediaPolicy
     }
 
     public function delete(User $u, Media $m): bool {
-        return $u->hasAnyRole(['superadmin','admin']) && $u->company_id === $m->company_id;
+        return $u->hasAnyRole(['superadmin','admin']) && in_array($m->company_id, $u->companyIds());
     }
 }

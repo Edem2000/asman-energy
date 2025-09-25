@@ -35,14 +35,23 @@ class UserPolicy
 
     private function canAccess(User $currentUser, User $targetUser): bool
     {
-        // Суперадмин может всё
+        // супер-админ может всё
         if ($currentUser->hasRole('superadmin')) {
             return true;
         }
 
-        // Админ может управлять только своими операторами
-        return $currentUser->hasRole('admin') &&
-            $targetUser->hasRole('operator') &&
-            $currentUser->company_id === $targetUser->company_id;
+        // админ может управлять только операторами, с которыми пересекается по компаниям
+        return count(array_intersect($currentUser->companyIds(), $targetUser->companyIds())) > 0;
+    }
+
+    public function assignCompany(User $actor, User $target): bool
+    {
+        if ($actor->hasRole('superadmin')) return true;
+        return $actor->hasRole('admin') && $target->hasRole('operator');
+    }
+
+    public function unassignCompany(User $actor, User $target): bool
+    {
+        return $this->assignCompany($actor, $target);
     }
 }
