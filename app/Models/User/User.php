@@ -55,7 +55,6 @@ class User extends Authenticatable
         'state',
         'last_login_at',
         'language',
-        'company_id',
         'created_by',
         'login_counter',
     ];

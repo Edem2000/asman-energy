@@ -6,14 +6,16 @@ use App\Models\Company\Company;
 use App\Models\Facility\Facility;
 use App\Models\Facility\FacilityState;
 use App\Models\User\User;
+use App\Utils\CodeGenerator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
 
 class FacilityService
 {
+    public function __construct(private CodeGenerator $codeGenerator){}
+
     private function scopedQueryForUser(User $user): Builder
     {
         $q = Facility::with('company')->where('state', '!=', FacilityState::Deleted);
@@ -57,7 +59,7 @@ class FacilityService
 
         /** @var Company $company */
         $company = Company::findOrFail($data['company_id']);
-        $data['code'] = $this->generateUniqueCode($company->name, $data['name']);
+        $data['code'] = $this->codeGenerator->generateUniqueCode([$company->name, $data['name']], Facility::class);
 
         return Facility::create($data);
     }
@@ -75,47 +77,10 @@ class FacilityService
         return $facility;
     }
 
-    public function delete(Facility $company): void
+    public function delete(Facility $facility): void
     {
-        $company->state = FacilityState::Deleted;
-        $company->save();
-    }
-
-    private function getFirstLetters(string $text): string
-    {
-        $slug = Str::slug($text, ' ');
-        $parts = array_values(array_filter(explode(' ', strtoupper($slug))));
-        if (count($parts) >= 2) {
-            return substr($parts[0], 0, 1) . substr($parts[1], 0, 1);
-        }
-
-        $first = $parts[0] ?? 'X'; // подстраховка, если пустая строка
-        return str_repeat(substr($first, 0, 1), 2);
-    }
-
-    private function generateFacilityCode(string $companyName, string $facilityName): string
-    {
-        $companyLetters  = $this->getFirstLetters($companyName);
-        $facilityLetters = $this->getFirstLetters($facilityName);
-        $random = random_int(100, 999);
-        $month  = now()->format('m');
-        $year   = now()->format('Y');
-
-        return "{$companyLetters}-{$facilityLetters}-{$random}-{$month}-{$year}";
-    }
-
-    private function generateUniqueCode(string $companyName, string $facilityName): string
-    {
-        for ($i = 0; $i < 5; $i++) {
-            $code = $this->generateFacilityCode($companyName, $facilityName);
-            if (!Facility::where('code', $code)->exists()) {
-                return $code;
-            }
-        }
-        // если прям очень не повезло — добавим ещё 2 цифры
-        $base = $this->generateFacilityCode($companyName, $facilityName);
-        $suffix = random_int(10, 99);
-        return "{$base}{$suffix}";
+        $facility->state = FacilityState::Deleted;
+        $facility->save();
     }
 }
 
